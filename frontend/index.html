@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Acompanhe seu pedido</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main class="tracking-page">
+    <header class="page-header">
+      <h1>Acompanhe seu pedido</h1>
+    </header>
+
+    <section class="tracking-card" aria-label="Situação do pedido" data-state="loading">
+      <div class="tracking-summary" role="status" aria-live="polite" aria-atomic="true">
+        <div class="status-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 7.4v9.2L12 21.2l-8.5-4.6V7.4L12 2.8z"/>
+            <path d="M3.5 7.4 12 12l8.5-4.6M12 12v9.2M7.8 5.1l8.4 4.7"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="tracking-status">Carregando pedido…</h2>
+          <p id="tracking-detail">Aguarde enquanto buscamos a posição do seu pedido.</p>
+        </div>
+        <p id="connection-indicator" class="connection-indicator" hidden></p>
+      </div>
+
+      <section id="map-region" class="map-region" aria-label="Mapa da entrega" hidden>
+        <div class="map-frame">
+          <div id="tracking-map" class="tracking-map" aria-label="Posição do entregador e destino" hidden></div>
+          <button id="center-tracking" class="center-button" type="button">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <circle cx="12" cy="12" r="6"/>
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M12 3v3m0 12v3M3 12h3m12 0h3"/>
+            </svg>
+            Centralizar pedido
+          </button>
+        </div>
+        <p id="tile-warning" class="tile-warning" role="status" hidden>O mapa está indisponível no momento. O acompanhamento do pedido continua ativo.</p>
+        <footer class="map-footer">
+          <ul class="map-legend" aria-label="Legenda do mapa">
+            <li><span class="legend-dot courier-dot" aria-hidden="true"></span>Entregador</li>
+            <li><span class="legend-dot destination-dot" aria-hidden="true"></span>Destino</li>
+          </ul>
+          <p id="last-update" class="last-update" hidden>
+            Última atualização <time id="last-update-time"></time>
+          </p>
+        </footer>
+      </section>
+    </section>
+    <noscript>Ative o JavaScript para acompanhar seu pedido.</noscript>
+  </main>
+</body>
+</html>

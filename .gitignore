@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+**/.vs/
+**/bin/
+**/obj/
+**/node_modules/
+**/TestResults/
+**/test-results/
+**/playwright-report/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates

@@ -1,0 +1,198 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #172720;
+  background: #f3f6f2;
+  --surface: #fff;
+  --border: #dbe6df;
+  --muted: #465b50;
+  --courier: #146b51;
+  --destination: #553cc0;
+  --warning: #77501a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  min-width: 16rem;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.tracking-page {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 7vw, 5.5rem);
+}
+
+.page-header { margin-bottom: clamp(1.15rem, 3vw, 2rem); }
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.7rem);
+  font-weight: 730;
+  letter-spacing: -.065em;
+  line-height: 1.07;
+}
+
+.tracking-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  box-shadow: 0 .7rem 2.5rem #243d2c0c;
+}
+
+.tracking-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .85rem;
+  padding: clamp(1rem, 3vw, 1.65rem);
+}
+
+.status-icon {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border-radius: .8rem;
+  color: #176047;
+  background: #e8f5ed;
+}
+
+.status-icon svg { width: 1.35rem; height: 1.35rem; }
+
+.tracking-summary h2 {
+  margin: 0 0 .2rem;
+  font-size: clamp(1.23rem, 3vw, 1.65rem);
+  letter-spacing: -.035em;
+}
+
+.tracking-summary p { margin: 0; }
+.tracking-summary #tracking-detail { color: var(--muted); }
+
+.connection-indicator {
+  display: inline-flex;
+  grid-column: 2;
+  align-items: center;
+  justify-self: start;
+  gap: .4rem;
+  padding: .3rem .6rem;
+  border-radius: 1rem;
+  color: #0e6449;
+  background: #e4f5eb;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.connection-indicator::before {
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.tracking-card[data-state="stale"] .connection-indicator,
+.tracking-card[data-state="unavailable"] .status-icon,
+.tracking-card[data-state="stale"] .status-icon {
+  color: var(--warning);
+  background: #fff2da;
+}
+
+.tracking-card[data-state="error"] .status-icon,
+.tracking-card[data-state="not-found"] .status-icon {
+  color: #8a3b39;
+  background: #fcece9;
+}
+
+.map-region { border-top: 1px solid var(--border); }
+.map-frame { position: relative; isolation: isolate; }
+
+.tracking-map {
+  min-height: 18rem;
+  height: clamp(18rem, 57vh, 37rem);
+  background: #e8eee8;
+}
+
+.center-button {
+  position: absolute;
+  z-index: 1000;
+  top: .75rem;
+  right: .75rem;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.75rem;
+  padding: .45rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  color: #172720;
+  background: var(--surface);
+  box-shadow: 0 .2rem 1rem #243d2c24;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.center-button:hover { background: #eff6f0; }
+.center-button svg { width: 1.1rem; height: 1.1rem; }
+:focus-visible { outline: 3px solid #2d5bce; outline-offset: 2px; }
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.15rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.map-legend li { display: flex; align-items: center; gap: .4rem; }
+
+.legend-dot {
+  width: .68rem;
+  height: .68rem;
+  border-radius: 50%;
+}
+
+.courier-dot { background: var(--courier); }
+.destination-dot { border-radius: 25%; background: var(--destination); }
+
+.courier-marker,
+.destination-marker {
+  border: .19rem solid white;
+  box-shadow: 0 0 0 1px #17272055, 0 .15rem .35rem #17272055;
+}
+
+.courier-marker { border-radius: 50%; background: var(--courier); }
+.destination-marker { border-radius: .33rem; background: var(--destination); }
+
+.map-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  padding: .9rem clamp(1rem, 3vw, 1.65rem);
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.last-update { margin: 0; }
+.last-update time { color: #172720; font-weight: 650; }
+
+.tile-warning {
+  margin: 0;
+  padding: .65rem clamp(1rem, 3vw, 1.65rem);
+  color: var(--warning);
+  background: #fff2da;
+  font-size: .875rem;
+}
+
+@media (min-width: 42rem) {
+  .tracking-summary { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .connection-indicator { grid-column: auto; justify-self: end; }
+}

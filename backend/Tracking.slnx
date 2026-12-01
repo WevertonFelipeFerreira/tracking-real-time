@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Tracking.Api/Tracking.Api.csproj" />
+  <Project Path="Tracking.Tests/Tracking.Tests.csproj" />
+</Solution>

@@ -1,0 +1,146 @@
+name: tracking-system
+
+x-logging: &rotated-logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-runtime: &runtime
+  restart: unless-stopped
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging: *rotated-logs
+
+services:
+  redis:
+    <<: *runtime
+    image: redis:8.10.3-alpine@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3
+    user: redis
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-128mb}
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis-data:/data
+    networks:
+      - tracking
+    mem_limit: ${REDIS_CONTAINER_MEMORY:-256m}
+    cpus: 1.0
+    pids_limit: 64
+    stop_grace_period: 20s
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 5s
+
+  redis-insight:
+    <<: *runtime
+    image: redis/redisinsight:3.10.2@sha256:2c4684628233e6f3aee1d8279b54cd19f420afb64b8ce6d9cc477919c234373d
+    environment:
+      RI_REDIS_HOST: redis
+      RI_REDIS_PORT: "6379"
+      RI_REDIS_ALIAS: Tracking Redis
+      RI_LOG_LEVEL: error
+      RI_FILES_LOGGER: "false"
+      RI_STDOUT_LOGGER: "false"
+      RI_ACCEPT_TERMS_AND_CONDITIONS: "false"
+    # Docker resolves Compose service names without forwarding public DNS queries.
+    dns:
+      - 127.0.0.1
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${REDIS_INSIGHT_PORT:-5540}:5540"
+    networks:
+      - tracking
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 128
+    stop_grace_period: 15s
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:5540/api/health/"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    <<: *runtime
+    build:
+      context: ./backend/Tracking.Api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Redis__ConnectionString: ${Redis__ConnectionString:-redis:6379}
+      Tracking__ActiveTtlSeconds: ${Tracking__ActiveTtlSeconds:-604800}
+      Tracking__ClosedTtlSeconds: ${Tracking__ClosedTtlSeconds:-604800}
+      Tracking__ReconcileSeconds: ${Tracking__ReconcileSeconds:-5}
+      Tracking__HeartbeatSeconds: ${Tracking__HeartbeatSeconds:-15}
+      Tracking__WriteTimeoutSeconds: ${Tracking__WriteTimeoutSeconds:-10}
+      Tracking__MaxFutureSkewSeconds: ${Tracking__MaxFutureSkewSeconds:-300}
+      Tracking__MaxSseGlobal: ${Tracking__MaxSseGlobal:-200}
+      Tracking__MaxSsePerIp: ${Tracking__MaxSsePerIp:-10}
+      Tracking__MaxSsePerTrack: ${Tracking__MaxSsePerTrack:-20}
+      Tracking__PostPerMinute: ${Tracking__PostPerMinute:-30}
+      Tracking__PutPerMinute: ${Tracking__PutPerMinute:-120}
+      Tracking__SsePerMinute: ${Tracking__SsePerMinute:-30}
+      Tracking__TrustedProxy: 172.29.41.10
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - tracking
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+    stop_grace_period: 35s
+    healthcheck:
+      test: [CMD, dotnet, Tracking.Api.dll, --health-check]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    <<: *runtime
+    build:
+      context: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+    networks:
+      tracking:
+        ipv4_address: 172.29.41.10
+    mem_limit: 96m
+    cpus: 0.5
+    pids_limit: 64
+    stop_grace_period: 15s
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8080/health/live"]
+      interval: 5s
+      timeout: 2s
+      retries: 5
+      start_period: 5s
+
+networks:
+  tracking:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.29.41.0/24
+
+volumes:
+  redis-data:
